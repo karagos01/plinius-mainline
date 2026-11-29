@@ -142,6 +142,17 @@ so that Android apps feel native in Phosh:
   resizes on, and apps get relaunched again. The bridge still takes the
   focus back from relaunched windows, and both sides wait a moment
   before dropping the keyboard.
+- **Power.** Waydroid freezes Android only when Android suspends itself,
+  which it does not do when the phone is locked; a running Android costs
+  ~10 mA with the screen off (measured 2026-11-29: 132 mA running vs
+  124 mA frozen, both raised by ~100 mA by the camera lens that libcamera
+  r9 now powers off). `waydroid-ime-bridge`
+  therefore follows the Phosh lock screen (`org.gnome.ScreenSaver`) and
+  asks the Waydroid container service to freeze the container 30 s after
+  locking and to thaw it on unlock. Android does nothing while frozen:
+  music played by an Android app stops, and its notifications arrive after
+  unlocking. `WAYDROID_FREEZE_ON_LOCK=0` in the session environment turns
+  this off.
 - **Clipboard.** Waydroid shares it through `py3-pyclip` and
   `wl-clipboard`, pulled in as dependencies.
 - **Storage.** The Android shared storage (Download, Pictures, DCIM, ...)

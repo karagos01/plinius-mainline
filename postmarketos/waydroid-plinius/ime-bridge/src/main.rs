@@ -23,6 +23,8 @@
 //! The first token seen is remembered and other clients are refused, so other
 //! Android apps cannot connect and read what is typed.
 
+mod freeze;
+
 use std::collections::HashMap;
 use std::io::{ErrorKind, Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
@@ -748,6 +750,7 @@ fn main() {
     let mut listener: Option<TcpListener> = None;
     let mut next_bind = Instant::now();
     let mut clients: Vec<Client> = Vec::new();
+    let mut freezer = freeze::LockFreezer::new();
 
     loop {
         queue.dispatch_pending(&mut app).expect("Wayland dispatch");
@@ -796,6 +799,10 @@ fn main() {
         if let Some(l) = &listener {
             fds.push(libc::pollfd { fd: l.as_raw_fd(), events: libc::POLLIN, revents: 0 });
         }
+        let freezer_fd = freezer.fd().map(|fd| {
+            fds.push(libc::pollfd { fd, events: libc::POLLIN, revents: 0 });
+            fds.len() - 1
+        });
         let first_client = fds.len();
         for c in &clients {
             fds.push(libc::pollfd { fd: c.stream.as_raw_fd(), events: libc::POLLIN, revents: 0 });
@@ -807,6 +814,9 @@ fn main() {
         };
         if listener.is_none() {
             deadline = Some(deadline.map_or(next_bind, |d| d.min(next_bind)));
+        }
+        if let Some(t) = freezer.deadline() {
+            deadline = Some(deadline.map_or(t, |d| d.min(t)));
         }
         let timeout = deadline.map_or(-1, |d| {
             d.saturating_duration_since(Instant::now()).as_millis().min(60_000) as i32
@@ -857,7 +867,12 @@ fn main() {
             }
         }
 
+        if freezer_fd.is_some_and(|i| fds[i].revents != 0) {
+            freezer.on_readable();
+        }
+
         let now = Instant::now();
+        freezer.tick(now);
         if app.hide_at.is_some_and(|t| now >= t) || app.orphan_at.is_some_and(|t| now >= t) {
             app.hide();
         }
