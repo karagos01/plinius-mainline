@@ -1,0 +1,131 @@
+From e1a6a007c3fbf7eb9de2351b6258dd578df6cf75 Mon Sep 17 00:00:00 2001
+From: Jan Benedikt <karagos01@gmail.com>
+Date: Sun, 29 Nov 2026 12:07:40 +0100
+Subject: [PATCH] libcamera: pipeline: simple: Power the lens only while
+ acquired
+
+Lens drivers such as dw9768 power the voice coil while their subdev is
+open, and CameraLens keeps it open from init on. On the Volla Phone
+Plinius the camera service (WirePlumber) enumerates the cameras at boot,
+so the lens stayed powered for the whole uptime: 122 mA idle with the
+screen off instead of 20 mA.
+
+Add CameraLens::open() and close(), close the lens subdev once the
+sensor has been created and open it again from acquireDevice(). The
+controls stay cached in the subdev, and the IPA only moves the lens
+while the camera streams.
+
+Signed-off-by: Jan Benedikt <karagos01@gmail.com>
+---
+ include/libcamera/internal/camera_lens.h |  2 ++
+ src/libcamera/camera_lens.cpp            | 29 ++++++++++++++++++++++++
+ src/libcamera/pipeline/simple/simple.cpp | 26 +++++++++++++++++++++
+ 3 files changed, 57 insertions(+)
+
+diff --git a/include/libcamera/internal/camera_lens.h b/include/libcamera/internal/camera_lens.h
+index f347c5e..f63bcfa 100644
+--- a/include/libcamera/internal/camera_lens.h
++++ b/include/libcamera/internal/camera_lens.h
+@@ -27,6 +27,8 @@ public:
+ 	~CameraLens();
+ 
+ 	int init();
++	int open();
++	void close();
+ 	int setFocusPosition(int32_t position);
+ 
+ 	const std::string &model() const { return model_; }
+diff --git a/src/libcamera/camera_lens.cpp b/src/libcamera/camera_lens.cpp
+index ccc2a6a..90e1c01 100644
+--- a/src/libcamera/camera_lens.cpp
++++ b/src/libcamera/camera_lens.cpp
+@@ -76,6 +76,35 @@ int CameraLens::init()
+ 	return 0;
+ }
+ 
++/**
++ * \brief Open the lens subdev
++ *
++ * Lens drivers power the lens while their subdev is open. A pipeline handler
++ * can close() the subdev after init() to let the lens power off, and open it
++ * again when the camera is acquired. The controls stay cached while closed.
++ * Calling it while the subdev is open does nothing.
++ *
++ * \return 0 on success or a negative error code otherwise
++ */
++int CameraLens::open()
++{
++	if (subdev_->isOpen())
++		return 0;
++
++	return subdev_->open();
++}
++
++/**
++ * \brief Close the lens subdev
++ *
++ * Lets the lens power off. Setting the focus position fails until the subdev
++ * is opened again.
++ */
++void CameraLens::close()
++{
++	subdev_->close();
++}
++
+ /**
+  * \brief This function sets the focal point of the lens to a specific position.
+  * \param[in] position The focal point of the lens
+diff --git a/src/libcamera/pipeline/simple/simple.cpp b/src/libcamera/pipeline/simple/simple.cpp
+index 9a27785..a2ad16f 100644
+--- a/src/libcamera/pipeline/simple/simple.cpp
++++ b/src/libcamera/pipeline/simple/simple.cpp
+@@ -428,6 +428,9 @@ public:
+ 	int start(Camera *camera, const ControlList *controls) override;
+ 	void stopDevice(Camera *camera) override;
+ 
++	bool acquireDevice(Camera *camera) override;
++	void releaseDevice(Camera *camera) override;
++
+ 	bool match(DeviceEnumerator *enumerator) override;
+ 
+ 	V4L2VideoDevice *video(const MediaEntity *entity);
+@@ -572,6 +575,14 @@ SimpleCameraData::SimpleCameraData(SimplePipelineHandler *pipe,
+ 	if (!sensor_)
+ 		return;
+ 
++	/*
++	 * Lens drivers power the voice coil while their subdev is open, which
++	 * costs as much as the rest of an idle phone. Keep it closed while the
++	 * camera is not acquired, see acquireDevice().
++	 */
++	if (sensor_->focusLens())
++		sensor_->focusLens()->close();
++
+ 	const CameraSensorProperties::SensorDelays &delays = sensor_->sensorDelays();
+ 	std::unordered_map<uint32_t, DelayedControls::ControlParams> params = {
+ 		{ V4L2_CID_ANALOGUE_GAIN, { delays.gainDelay, false } },
+@@ -1792,6 +1803,21 @@ void SimplePipelineHandler::stopDevice(Camera *camera)
+ 	releasePipeline(data);
+ }
+ 
++bool SimplePipelineHandler::acquireDevice(Camera *camera)
++{
++	CameraLens *lens = cameraData(camera)->sensor_->focusLens();
++
++	return !lens || lens->open() == 0;
++}
++
++void SimplePipelineHandler::releaseDevice(Camera *camera)
++{
++	CameraLens *lens = cameraData(camera)->sensor_->focusLens();
++
++	if (lens)
++		lens->close();
++}
++
+ int SimplePipelineHandler::queueRequestDevice(Camera *camera, Request *request)
+ {
+ 	SimpleCameraData *data = cameraData(camera);
+-- 
+2.43.0
+

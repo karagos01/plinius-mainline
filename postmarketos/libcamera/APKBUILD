@@ -10,7 +10,7 @@ maintainer="Robert Mader <robert.mader@collabora.com>"
 pkgname=libcamera
 _pkgver=0.8.0
 pkgver=9999$_pkgver
-pkgrel=8
+pkgrel=9
 pkgdesc="Linux camera framework"
 url="https://libcamera.org/"
 arch="all"
@@ -74,6 +74,7 @@ source="https://gitlab.freedesktop.org/camera/libcamera/-/archive/v$_pkgver/libc
 	0005-ipa-softisp-Add-contrast-based-autofocus.patch
 	0006-libcamera-Add-OmniVision-OV64B40-sensor-support.patch
 	0007-libcamera-software_isp-debayer_egl-Fix-the-statistics-window-offset.patch
+	0008-libcamera-pipeline-simple-Power-the-lens-only-while-acquired.patch
 	qcam.desktop
 	$_tuning_files
 	"
@@ -187,6 +188,7 @@ a5f776a6484006590643c9b4c5a1fad1490895a332ff157c506ce9d36d1aad2ba10f8f59112ef101
 2e8aeeaab95fcd9cc581f3b47988a41f1753afeafc56de513826eefc9d3ed391205216dc4f17a006d2819eebe9dfeccddab496ab6485ca256c7c58cb79d9efeb  0005-ipa-softisp-Add-contrast-based-autofocus.patch
 17c4661822905b8f8e5fbb899cffe6d4880cbf0233158f1455b4b19791342a33bcda2755162fd0ff3792a4af748d1e0fe393f080986d7ff0d1339e53aff22774  0006-libcamera-Add-OmniVision-OV64B40-sensor-support.patch
 ae603149a51ab92033ae5f2a50f031ef749951abf30bafc93270d2e2a4e8180f5cd350f697ef6ace746e61b152f05e81230fd39a446e11f20b302409afa53169  0007-libcamera-software_isp-debayer_egl-Fix-the-statistics-window-offset.patch
+5d4d023fa2c6f0ab0d5a6b508d894a8748110078afc94b52deb62bff0a3b88f52415824d04f87ba2fd59967bcb701d0a67f234c1588e7539ba7dc98cd4bdf7e9  0008-libcamera-pipeline-simple-Power-the-lens-only-while-acquired.patch
 22167a4eceb6d1b40b0b7c45fdf116c71684f5340de7f767535cb8e160ad9d2ae0f00cb3d461f73a344520a48a4641cf46226841d78bee06bfbfd2a91337f754  qcam.desktop
 926933ed5aa6bc005471d8ddbbf49afaeb5034ac776c78bcba6655adc05b68be858923aac7887f8a8451a424113ed4d11c78856229a728abf031ebe747684e14  hi846.yaml
 4942edd551dcf51630246f71e600c17760d3574d5d45e5530d6cfeefe2c9ab1a812fbe220f8e89d92e19a499c592b2507c801ca4eb74cd15fcecb60bff5c650b  imx355.yaml
