@@ -8,9 +8,9 @@
 #   device/testing/device-volla-plinius
 #   device/testing/linux-postmarketos-mediatek-mt6878  (+ configs/linux.config)
 #   device/testing/plinius-modemd                     (modem userspace, ../modemd)
-#   device/testing/modemmanager-plugin-mtk-ccci       (+ ../mm-plugin-mtk-ccci)
 #   device/testing/waydroid-plinius                   (+ Mesa from waydroid-mesa.sh,
 #                                                      keyboard from waydroid-ime.sh)
+#   temp/modemmanager                                  (+ ../mm-plugin-mtk-ccci built in)
 #   temp/callaudiod                                    (speaker button fix)
 #   temp/phosh                                         (screenshot fix)
 #   temp/libcamera                                     (CAMSV + GC32E1 + AF)
@@ -28,17 +28,17 @@ PMAPORTS=${1:-$(pmbootstrap config aports)}
 
 K=linux-postmarketos-mediatek-mt6878
 for p in device/testing/device-volla-plinius device/testing/$K \
-	device/testing/plinius-modemd device/testing/modemmanager-plugin-mtk-ccci \
-	device/testing/waydroid-plinius \
-	temp/callaudiod temp/phosh temp/libcamera temp/snapshot temp/mesa \
+	device/testing/plinius-modemd device/testing/waydroid-plinius \
+	temp/modemmanager temp/callaudiod temp/phosh temp/libcamera temp/snapshot temp/mesa \
 	temp/gtk4.0; do
 	rm -rf "${PMAPORTS:?}/$p"
 	mkdir -p "$PMAPORTS/$p"
 	cp -r "$HERE/$(basename "$p")/." "$PMAPORTS/$p/"
 	rm -f "$PMAPORTS/$p/README.md"
 done
-cp "$HERE"/../mm-plugin-mtk-ccci/*.[ch] \
-	"$PMAPORTS/device/testing/modemmanager-plugin-mtk-ccci/"
+# the old out-of-tree plugin package (Alpine's ModemManager no longer loads it)
+rm -rf "${PMAPORTS:?}/device/testing/modemmanager-plugin-mtk-ccci"
+cp "$HERE"/../mm-plugin-mtk-ccci/*.[ch] "$PMAPORTS/temp/modemmanager/"
 # WiFi calibration NVRAM: device data, kept out of git (see build.sh)
 cp "$HERE/../../firmware/vendor/WIFI" \
 	"$PMAPORTS/device/testing/device-volla-plinius/mt6878-wifi-nvram.bin"

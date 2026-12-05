@@ -50,10 +50,11 @@ three fixes:
 The call audio is not handled here: see `plinius-speechd` in
 `modemd/` and the UCM profile of the device package.
 
-Plugins use ModemManager's internal API: the pmOS package
-`postmarketos/modemmanager-plugin-mtk-ccci` builds this directory inside
-the exact ModemManager source and configuration of Alpine's `modemmanager`
-package. Tested with ModemManager 1.25.95 (git 7f0bf17a) on postmarketOS
-edge: SIM PIN, LTE registration, connect/disconnect through `mmcli` and
-NetworkManager, IPv4 + IPv6, DNS, incoming and outgoing calls in Phosh
-(gnome-calls).
+Plugins use ModemManager's internal API, and Alpine builds ModemManager
+with `-Dbuiltin_plugins=true`, which never loads external plugins. So the
+pmOS package `postmarketos/modemmanager` is Alpine's `modemmanager` with
+this directory compiled into the daemon. Tested with ModemManager 1.25.95
+(git 7f0bf17a as an external plugin, git 2c0ecd73 built in) on
+postmarketOS edge: SIM PIN, LTE registration, connect/disconnect through
+`mmcli` and NetworkManager, IPv4 + IPv6, DNS, incoming and outgoing calls
+in Phosh (gnome-calls), an incoming call waking the phone from suspend.

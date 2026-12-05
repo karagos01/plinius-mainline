@@ -9,8 +9,8 @@ this directory keeps them in git so the image can be rebuilt.
 | `device-volla-plinius` | `device/testing/` | `deviceinfo`, WiFi NVRAM, WiFi power save (`mt7921_soc ps_mdtim=3`, NetworkManager `wifi.powersave=3`, gratuitous ARP via a NetworkManager dispatcher), ALSA UCM profile, sensor udev rule, no automatic suspend on battery (gschema override), visible state of the in-call buttons (`/etc/skel` GTK3 stylesheet) |
 | `linux-postmarketos-mediatek-mt6878` | `device/testing/` | our kernel, built from `karagos01/linux` at a pinned commit with `configs/linux.config` |
 | `plinius-modemd` | `device/testing/` | modem userspace (`../modemd`, Rust) + OpenRC service, ordered before ModemManager |
-| `modemmanager-plugin-mtk-ccci` | `device/testing/` | ModemManager plugin for the data path (`../mm-plugin-mtk-ccci`), installed with ModemManager |
 | `phosh` | `temp/` | Alpine's Phosh with a fix for screenshots: one taken while the screen is off fails, and Phosh refused every later one until it restarted; to be sent upstream |
+| `modemmanager` | `temp/` | Alpine's ModemManager with our `mtk-ccci` plugin (`../mm-plugin-mtk-ccci`: data bearers, incoming call approval) compiled in: Alpine builds the plugins into the daemon and no longer loads external ones |
 | `callaudiod` | `temp/` | Alpine's `callaudiod` with a patch for the in-call speaker button: PulseAudio puts the earpiece and the speaker (same PCM) into separate voice call profiles, so the button has to switch profiles; to be sent upstream |
 
 With these, Phosh runs on our native MediaTek DRM driver and composites on
@@ -52,15 +52,17 @@ a plain reboot returns to whatever is in `vendor_boot_b`.
 `plinius-modemd` answers the modem's RPC and NVRAM file system requests and
 starts it; its OpenRC service waits until the modem is up (`--ready-file`)
 so that ModemManager, started after it, finds the modem on the WWAN AT port
-`/dev/wwan0at0` (generic plugin, `ccmni*` as its net ports). The modem NVRAM
+`/dev/wwan0at0` (`mtk-ccci` plugin, `ccmni*` as its net ports). The modem NVRAM
 holds the IMEI and calibration and is device data, not packaged: copy
 `/var/lib/modem` (from `scripts/build.sh nvram`, or from the Debian rootfs)
 into the pmOS root, owned by root, mode 0700.
 
-Mobile data needs MediaTek's `+EIF` handshake, which the `mtk-ccci`
-ModemManager plugin implements (see `mm-plugin-mtk-ccci/README.md`). It
-builds against Alpine's exact ModemManager source and configuration, so
-bump `_mmver`/`_mmcommit` together with Alpine's `modemmanager`. pmOS puts
+Mobile data needs MediaTek's `+EIF` handshake and incoming calls need MIPC
+call approval, which the `mtk-ccci` ModemManager plugin implements (see
+`mm-plugin-mtk-ccci/README.md`). Alpine's ModemManager only has built-in
+plugins, so `temp/modemmanager` rebuilds it with ours compiled in: rebase
+that APKBUILD on Alpine's whenever Alpine updates `modemmanager`, or the
+modem falls back to the generic plugin and calls stop arriving. pmOS puts
 the mobile default route into its own table (1430, used when WiFi is not
 connected).
 
