@@ -5,7 +5,7 @@ maintainer="Jan Benedikt <karagos01@gmail.com>"
 pkgname=device-volla-plinius
 pkgdesc="Volla Phone Plinius"
 pkgver=0.1
-pkgrel=13
+pkgrel=14
 url="https://postmarketos.org"
 license="MIT"
 arch="aarch64"
@@ -13,6 +13,7 @@ options="!check !archcheck"
 depends="
 	linux-postmarketos-mediatek-mt6878
 	alsa-utils
+	linux-firmware-arm
 	mkbootimg
 	plinius-modemd
 	postmarketos-base

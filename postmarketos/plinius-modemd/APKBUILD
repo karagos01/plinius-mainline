@@ -3,11 +3,14 @@
 maintainer="Jan Benedikt <karagos01@gmail.com>"
 pkgname=plinius-modemd
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc="Volla Phone Plinius (MT6878) modem userspace: CCCI RPC and NVRAM file system servers, call audio"
 url="https://github.com/karagos01/plinius-mainline"
 arch="aarch64"
 license="GPL-2.0-only"
+# openrc: the post-install script enables the services with rc-update,
+# which must already be there when this package is installed
+depends="openrc"
 makedepends="cargo"
 install="$pkgname.post-install $pkgname.post-upgrade"
 _commit="3e1993525496ade04de226ac541e1825be72e7b7"
