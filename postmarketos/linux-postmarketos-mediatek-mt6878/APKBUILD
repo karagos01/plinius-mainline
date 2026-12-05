@@ -10,7 +10,7 @@
 # which lacks the Plinius drivers.
 maintainer="Jan Benedikt <karagos01@gmail.com>"
 pkgname=linux-postmarketos-mediatek-mt6878
-pkgver=7.2_git20261202
+pkgver=7.2_git20261205
 pkgrel=0
 pkgdesc="Mainline kernel for MT6878 devices (Volla Phone Plinius bring-up)"
 arch="aarch64"
@@ -36,7 +36,7 @@ makedepends="
 "
 
 _repository="linux"
-_commit="3f4f86bb3be6a5532bceba5335ce2b85fbfb4d5c"
+_commit="8a5f3ef3f6f386ba4972e70ec81694feba7b3158"
 _config="config-$_flavor.$arch"
 source="
 	$pkgname-$_commit.tar.gz::https://github.com/karagos01/$_repository/archive/$_commit.tar.gz
@@ -84,6 +84,6 @@ package() {
 
 # Regenerate with: pmbootstrap checksum linux-postmarketos-mediatek-mt6878
 sha512sums="
-e7475d3c7761dcbb1f09169be7d556ab794a572b73c1ec3026aa5623d650fed259c11638637728e07dcaf742ec4c2d6f99a67b163ac2f9aae548ee83460e6cb3  linux-postmarketos-mediatek-mt6878-3f4f86bb3be6a5532bceba5335ce2b85fbfb4d5c.tar.gz
+5f6aac3797701d13fae3228516757713c676e91eba827f456860e658d9bd768e6aeaf3fd0626aa784ad7b37d9388eee5c86694f9d299b7150116b10f718e2bec  linux-postmarketos-mediatek-mt6878-8a5f3ef3f6f386ba4972e70ec81694feba7b3158.tar.gz
 0ae799130085a18c510c398b4c77bdf9198294d41a16552248eca2dd05868bc35980c7bfc4220f5d775e2e845bb6a052a731da294d2404920685b9d22af45a70  config-postmarketos-mediatek-mt6878.aarch64
 "
