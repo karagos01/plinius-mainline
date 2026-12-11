@@ -14,7 +14,7 @@
 maintainer="Achill Gilgenast <achill@achill.org>"
 pkgname=modemmanager
 pkgver=1.25.95_git20261117
-pkgrel=100
+pkgrel=101
 _commit=2c0ecd73fc024f3f906a38b4490f31bee65b437e
 pkgdesc="ModemManager library"
 url="https://www.freedesktop.org/wiki/Software/ModemManager"
@@ -132,6 +132,16 @@ package() {
 		"$pkgdir/usr/share/polkit-1/rules.d/01-org.freedesktop.ModemManager.rules"
 	install -m755 -D "$srcdir/$pkgname.initd" \
 		"$pkgdir/etc/init.d/$pkgname"
+
+	# OpenRC starts ModemManager. With the upstream D-Bus activation file a
+	# client that calls MM early in boot starts a second, unsupervised
+	# instance first: the OpenRC one then fails ("[ failed ]"), restart
+	# does not touch the running daemon, and /etc/conf.d options are lost.
+	# Make activation a no-op, as the comment in the file intends.
+	sed -i 's|^Exec=.*|Exec=/bin/false|' \
+		"$pkgdir"/usr/share/dbus-1/system-services/org.freedesktop.ModemManager1.service
+	grep -qx 'Exec=/bin/false' \
+		"$pkgdir"/usr/share/dbus-1/system-services/org.freedesktop.ModemManager1.service
 
 	# post-install message
 	mkdir -p "$pkgdir/usr/share/doc/$pkgname"
