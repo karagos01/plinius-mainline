@@ -5,7 +5,7 @@ maintainer="Jan Benedikt <karagos01@gmail.com>"
 pkgname=device-volla-plinius
 pkgdesc="Volla Phone Plinius"
 pkgver=0.1
-pkgrel=15
+pkgrel=17
 url="https://postmarketos.org"
 license="MIT"
 arch="aarch64"
@@ -22,7 +22,6 @@ makedepends="devicepkg-dev"
 source="
 	deviceinfo
 	modules-initfs
-	mt6878-wifi-nvram.bin
 	81-volla-plinius-sensors.rules
 	82-volla-plinius-camera.rules
 	51-volla-plinius-cameras.conf
@@ -44,12 +43,6 @@ build() {
 
 package() {
 	devicepkg_package $startdir $pkgname
-
-	# MediaTek connac/mt7921 WiFi calibration NVRAM (the connsys firmware
-	# itself is loaded from LK into EMI); without it mt7921_soc probe fails
-	# "Direct firmware load for mediatek/mt6878-wifi-nvram.bin failed -2".
-	install -Dm644 "$srcdir"/mt6878-wifi-nvram.bin \
-		"$pkgdir"/lib/firmware/mediatek/mt6878-wifi-nvram.bin
 
 	# WiFi power save with the firmware low power mode, and an unsolicited
 	# ARP every minute so the router keeps finding the phone in it.
@@ -91,9 +84,8 @@ package() {
 
 # Regenerate with: pmbootstrap checksum device-volla-plinius
 sha512sums="
-c762ca7abec59489870b99971f3335439c87ffa37d3370f4b33dfb448acb66823f7190acd3bff13060e36600be90f936f26ccb76472c0906e0f142a57dc26b09  deviceinfo
+a42d23fcd13d18f23713bbfc429342d544fe7fcc344299bfb10e18b3f5e5202dd0163d804d465dbd75fd13667c02ea8a9e650afb67f637c7a7391bca82bc4db0  deviceinfo
 7f58790879f84192ac06efe29fd4b84318920d894324f17a804d29e8713a258ba236374e12050afb12a9f913853d7cfd185bb9855fe08969aa8ef3a2ae084aa7  modules-initfs
-5a40b8e89523ca8bb035f12fd52ec79600ad32af2f5b5318c75dfbdfc376868656c9f46a344e1c7fede8ac787359eaa03d22bf737bd69cd5bd47dde919f041f5  mt6878-wifi-nvram.bin
 90326f9c1b4463640ee63396f153a2c4b46875cb9c9ef7e985a3ee696a716dbecff7b367f40ef32f6dbf133a2386247beab5b2e40cba017e7ee388d573661c76  81-volla-plinius-sensors.rules
 d4d9a56ed4a5fff53ddc22ed9df82fb3ae1410a0b4cb0ffe29482ee3ce8a5ee2f9364b22a7b9d7f4e219ca683dfa012675c8ac31d64c47e473d7027211ce2aee  82-volla-plinius-camera.rules
 2c66b281e8eb8a688b479d94b5cff3cc8caf1391fcbadef5da1f94947b19faba6147170e0f9d0eef368b7c7a379acd866be5fda67eafb1f47da228597246d3d7  51-volla-plinius-cameras.conf

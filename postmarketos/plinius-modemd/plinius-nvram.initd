@@ -1,0 +1,21 @@
+#!/sbin/openrc-run
+# Sets up this phone's own device data from its flash on the first boot:
+# the modem NVRAM tree (IMEI, calibration) in /var/lib/modem and the WiFi
+# NVRAM (calibration, MAC address) under /lib/firmware/postmarketos.
+# Existing files are kept.
+
+description="Import the modem and WiFi NVRAM of this phone"
+
+# Runs in sysinit before udev loads the drivers, so that the WiFi driver
+# finds its NVRAM on the first boot too. The root file system is already
+# mounted read-write by the initramfs and /dev is a devtmpfs.
+depend() {
+	after devfs
+	before udev-trigger
+}
+
+start() {
+	ebegin "Importing the phone's NVRAM"
+	/usr/bin/plinius-nvram
+	eend $?
+}

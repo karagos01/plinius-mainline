@@ -39,9 +39,8 @@ done
 # the old out-of-tree plugin package (Alpine's ModemManager no longer loads it)
 rm -rf "${PMAPORTS:?}/device/testing/modemmanager-plugin-mtk-ccci"
 cp "$HERE"/../mm-plugin-mtk-ccci/*.[ch] "$PMAPORTS/temp/modemmanager/"
-# WiFi calibration NVRAM: device data, kept out of git (see build.sh)
-cp "$HERE/../../firmware/vendor/WIFI" \
-	"$PMAPORTS/device/testing/device-volla-plinius/mt6878-wifi-nvram.bin"
+# the WiFi NVRAM is no longer packaged: plinius-nvram imports it on the phone
+rm -f "$PMAPORTS/device/testing/device-volla-plinius/mt6878-wifi-nvram.bin"
 # Waydroid Mesa: prebuilt by waydroid-mesa.sh, kept out of git
 W=$HERE/../../work/waydroid-mesa/waydroid-mesa-overlay.tar.gz
 [ -f "$W" ] && cp "$W" "$PMAPORTS/device/testing/waydroid-plinius/" ||

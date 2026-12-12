@@ -20,6 +20,26 @@ LTE registration, mobile data over NetworkManager) work. The SAR sensor also exp
 `in_proximity<N>_raw`, so a udev rule keeps iio-sensor-proxy off it. Open
 items are in the top-level README roadmap.
 
+## Install
+
+Prebuilt images are attached to the
+[releases](https://github.com/karagos01/plinius-mainline/releases). You need
+a PC with `fastboot` (android-tools) and `zstd`, and a phone with an unlocked
+bootloader (`fastboot flashing unlock` from the stock bootloader; it wipes
+the phone).
+
+1. Download the release files into one directory.
+2. Start the phone in fastboot mode and connect it over USB.
+3. Run `./flash.sh`. It writes U-Boot to `boot_a` (from the stock fastboot it
+   then reboots into U-Boot's fastboot), the boot image to `boot_b` and the
+   disk image to `userdata`, which erases the user data, and reboots.
+
+Log in with the PIN `6878` and change it (`passwd`). The first boot grows
+the root file system to the whole `userdata` partition and imports the
+phone's own modem and WiFi NVRAM (`plinius-nvram`, see "Modem").
+
+To build the images yourself, see "Build and run".
+
 ## Kernel
 
 The pmaports kernel package of the same name builds the `MT6878-Mainline`
@@ -57,9 +77,13 @@ without writing anything.
 starts it; its OpenRC service waits until the modem is up (`--ready-file`)
 so that ModemManager, started after it, finds the modem on the WWAN AT port
 `/dev/wwan0at0` (`mtk-ccci` plugin, `ccmni*` as its net ports). The modem NVRAM
-holds the IMEI and calibration and is device data, not packaged: copy
-`/var/lib/modem` (from `scripts/build.sh nvram`, or from the Debian rootfs)
-into the pmOS root, owned by root, mode 0700.
+holds the IMEI and calibration and is device data, not packaged:
+`plinius-nvram` (in the same package, OpenRC service in `sysinit`) builds
+`/var/lib/modem` on the first boot from the phone's own flash, like
+`mk-modem-nvram.py` does from a backup: the bin region of the `nvram`
+partition and the `md` directories of `protect1`/`protect2`. It also puts
+the WiFi NVRAM (calibration, MAC address) under `/lib/firmware/postmarketos`
+before udev loads the WiFi driver. Existing files are never overwritten.
 
 Mobile data needs MediaTek's `+EIF` handshake and incoming calls need MIPC
 call approval, which the `mtk-ccci` ModemManager plugin implements (see
@@ -84,14 +108,16 @@ pmbootstrap build --arch aarch64 callaudiod
 pmbootstrap config service_manager openrc  # see the quirks
 pmbootstrap build --force --arch aarch64 phosh
 pmbootstrap config -r service_manager
-pmbootstrap install --split               # UI e.g. phosh
-pmbootstrap export
+postmarketos/mk-release.sh OUTDIR          # UI e.g. phosh
 ```
 
-The root image goes onto the unused `userdata` partition (`dd` from a
-running Linux, label `pmOS_root`); then stop U-Boot's countdown and
-`fastboot flash boot_b` the exported `boot.img` (or `fastboot boot` it once:
-the first kernel update writes `boot_b` from then on).
+`mk-release.sh` runs a fresh `pmbootstrap install` and writes the files of a
+release into `OUTDIR`: `boot-uboot.img` (from `scripts/build.sh uboot`),
+`boot.img`, the disk image `pmos.simg.zst` (boot and root partitions inside,
+sparse, zstd) and `flash.sh`, which installs them as described in "Install".
+The UFS has 4096-byte logical sectors, so `deviceinfo` builds the disk image
+with 4096-byte sectors; otherwise the initramfs does not find the partitions
+inside `userdata`.
 
 ## Waydroid
 

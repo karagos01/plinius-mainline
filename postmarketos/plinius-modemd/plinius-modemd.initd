@@ -13,7 +13,7 @@ output_log="/var/log/$RC_SVCNAME.log"
 error_log="/var/log/$RC_SVCNAME.log"
 
 depend() {
-	need localmount
+	need localmount plinius-nvram
 	after udev-settle
 	before modemmanager
 }
@@ -26,7 +26,8 @@ start_pre() {
 		[ $i -gt 50 ] && { eerror "no /dev/ccci_fs"; return 1; }
 		sleep 0.2
 	done
-	# the modem NVRAM (IMEI, calibration): device data, not packaged
+	# the modem NVRAM (IMEI, calibration): device data, imported from the
+	# phone's flash by plinius-nvram
 	checkpath -d -m 0700 /var/lib/modem
 }
 

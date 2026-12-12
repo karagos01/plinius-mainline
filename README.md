@@ -152,6 +152,13 @@ preloader → stock LK → boot_a = U-Boot → vendor_boot_b = Linux + initramfs
 - **Slot B is never activated** — `boot_b` and `vendor_boot_b` serve only as
   storage for the boot images.
 
+## Install postmarketOS
+
+Prebuilt postmarketOS images (Phosh) and a `flash.sh` that installs them over
+fastboot are attached to the
+[releases](https://github.com/karagos01/plinius-mainline/releases); see
+[postmarketos/README.md](postmarketos/README.md#install).
+
 ## Build and deploy
 
 The detailed procedure, from a clean PC to a running phone, is in

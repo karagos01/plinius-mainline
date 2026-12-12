@@ -48,3 +48,6 @@ deviceinfo_flash_offset_second="0x00f00000"	# mkbootimg default (script does not
 deviceinfo_flash_offset_tags="0x00000100"	# mkbootimg default (script does not override)
 deviceinfo_flash_fastboot_partition_kernel="boot_b"
 deviceinfo_flash_kernel_on_update="true"
+# The UFS has 4096-byte logical sectors: the disk image in userdata must use
+# them too, or the initramfs does not find its boot and root partitions.
+deviceinfo_rootfs_image_sector_size="4096"
