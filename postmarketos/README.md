@@ -43,9 +43,13 @@ linux-postmarketos-mediatek-mt6878` still works.
 dtb `mediatek/mt6878-volla-plinius.dtb` passed separately. The command line
 has no `root=`; the pmOS initramfs finds the root by its label.
 
-The boot chain is LK → U-Boot (`boot_a`) → boot.img. U-Boot offers
-`fastboot boot`, so a pmOS boot.img can be tried without writing anything;
-a plain reboot returns to whatever is in `vendor_boot_b`.
+The boot chain is LK → U-Boot (`boot_a`) → boot.img. U-Boot boots the
+boot.img in `boot_b` (the unused slot B partition) and, if that fails, the
+one in `vendor_boot_b`; holding Volume Up while it loads opens a menu with
+both. `deviceinfo_flash_kernel_on_update` makes boot-deploy write every new
+boot.img to `boot_b`, so kernel and initramfs updates take effect on the
+next boot. U-Boot also offers `fastboot boot`, so a boot.img can be tried
+without writing anything.
 
 ## Modem
 
@@ -86,7 +90,8 @@ pmbootstrap export
 
 The root image goes onto the unused `userdata` partition (`dd` from a
 running Linux, label `pmOS_root`); then stop U-Boot's countdown and
-`fastboot boot` the exported `boot.img`.
+`fastboot flash boot_b` the exported `boot.img` (or `fastboot boot` it once:
+the first kernel update writes `boot_b` from then on).
 
 ## Waydroid
 

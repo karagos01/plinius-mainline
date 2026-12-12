@@ -14,7 +14,7 @@ in two separate forks (see below).
 | Repo | Branch | Contents |
 |---|---|---|
 | **[karagos01/linux](https://github.com/karagos01/linux)** | `plinius` | kernel — DTS, drivers (connsys WiFi/BT, CCCI modem, MSDC) |
-| **[karagos01/u-boot](https://github.com/karagos01/u-boot)** | `plinius` | bootloader — Plinius board support, boot from `vendor_boot_b` |
+| **[karagos01/u-boot](https://github.com/karagos01/u-boot)** | `plinius` | bootloader — Plinius board support, boot from `boot_b` / `vendor_boot_b` |
 | **karagos01/plinius-mainline** (this one) | `main` | `build.sh`, `configs/linux.config`, boot-image packaging/flashing, runtime (modem/data/SMS/hotspot) |
 
 Both kernels are forks of the respective `MT6878-Mainline/*` repos (the link to
@@ -146,10 +146,11 @@ preloader → stock LK → boot_a = U-Boot → vendor_boot_b = Linux + initramfs
 ```
 
 - **LK stays stock.** U-Boot is packed as a boot image in `boot_a`.
-- After a short countdown U-Boot loads Linux from `vendor_boot_b`; on failure it
-  drops into fastboot (Volume Up = menu).
+- After a short countdown U-Boot loads Linux from `boot_b` (postmarketOS), then
+  from `vendor_boot_b`; if both fail it drops into fastboot (Volume Up = menu).
 - The initramfs (Alpine) brings up the USB gadget and switches to Debian on the card.
-- **Slot B is empty** — `vendor_boot_b` serves only as storage for the boot image.
+- **Slot B is never activated** — `boot_b` and `vendor_boot_b` serve only as
+  storage for the boot images.
 
 ## Build and deploy
 

@@ -13,18 +13,21 @@ preloader → stock LK → boot_a = U-Boot → vendor_boot_b = Linux + initramfs
 
 - **LK stays stock.** U-Boot is packed in `boot_a` as a "kernel" boot image v4
   (`out/boot-uboot.img`).
-- After a 3 s countdown U-Boot loads a boot image v2 from `vendor_boot_b`
-  (`out/boot-debian.img`). If that fails, it drops into fastboot. Volume Up opens
-  the menu.
+- After a 3 s countdown U-Boot loads a boot image v2 from `boot_b`
+  (postmarketOS, see `postmarketos/README.md`); if that is empty or fails, from
+  `vendor_boot_b` (`out/boot-debian.img`); if that fails too, it drops into
+  fastboot. Volume Up opens the menu, which can boot either partition.
 - The initramfs (Alpine) sets up the USB gadget (NCM network 172.16.42.1 and an
   ACM console) and, with `root=LABEL=plinius`, switches to Debian on the card.
   Without `root=` it stays in a rescue shell in RAM (`out/boot-linux.img`).
-- Slot B is empty. `vendor_boot_b` serves only as storage for the boot image.
+- Slot B is never activated. `boot_b` and `vendor_boot_b` serve only as storage
+  for the boot images.
 
 ## Safety rules
 
 - **Never `fastboot set_active b`** (slot B is empty, the phone would not boot).
-- **Do not flash LK** and nothing other than `boot_a` and `vendor_boot_b`.
+- **Do not flash LK** and nothing other than `boot_a`, `boot_b` and
+  `vendor_boot_b` (and `userdata` for postmarketOS).
 - Build the kernel **only with `LLVM=1`**. Running it through GCC rewrites
   `.config` without CFI/LTO and the modules then crash on CFI.
 - Do not read modem memory (0xd0000000–0xee000000), EMI MPU (0x10226000), SMPU

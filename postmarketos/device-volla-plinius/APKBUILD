@@ -5,7 +5,7 @@ maintainer="Jan Benedikt <karagos01@gmail.com>"
 pkgname=device-volla-plinius
 pkgdesc="Volla Phone Plinius"
 pkgver=0.1
-pkgrel=14
+pkgrel=15
 url="https://postmarketos.org"
 license="MIT"
 arch="aarch64"
@@ -91,7 +91,7 @@ package() {
 
 # Regenerate with: pmbootstrap checksum device-volla-plinius
 sha512sums="
-1fe9ff917cb59e3216a531108c9013f8b8541441ff2acd5413adace24f3b4731db785d15b4dbb93735d2bd167e7eb4d95da351d253a17f4eb9b08717cbcf23a9  deviceinfo
+c762ca7abec59489870b99971f3335439c87ffa37d3370f4b33dfb448acb66823f7190acd3bff13060e36600be90f936f26ccb76472c0906e0f142a57dc26b09  deviceinfo
 7f58790879f84192ac06efe29fd4b84318920d894324f17a804d29e8713a258ba236374e12050afb12a9f913853d7cfd185bb9855fe08969aa8ef3a2ae084aa7  modules-initfs
 5a40b8e89523ca8bb035f12fd52ec79600ad32af2f5b5318c75dfbdfc376868656c9f46a344e1c7fede8ac787359eaa03d22bf737bd69cd5bd47dde919f041f5  mt6878-wifi-nvram.bin
 90326f9c1b4463640ee63396f153a2c4b46875cb9c9ef7e985a3ee696a716dbecff7b367f40ef32f6dbf133a2386247beab5b2e40cba017e7ee388d573661c76  81-volla-plinius-sensors.rules
