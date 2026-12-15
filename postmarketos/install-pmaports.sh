@@ -16,11 +16,10 @@
 #   temp/libcamera                                     (CAMSV + GC32E1 + AF)
 #   temp/snapshot                                      (landscape viewfinder)
 #   temp/mesa                                          (dmabuf export fix)
-#   temp/gtk4.0                                        (GstGL EGLDisplay fix)
 # Then build and install as usual, e.g.:
 #   pmbootstrap checksum linux-postmarketos-mediatek-mt6878
 #   pmbootstrap build linux-postmarketos-mediatek-mt6878
-#   pmbootstrap install --split
+#   postmarketos/mk-release.sh OUTDIR
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 PMAPORTS=${1:-$(pmbootstrap config aports)}
@@ -29,14 +28,16 @@ PMAPORTS=${1:-$(pmbootstrap config aports)}
 K=linux-postmarketos-mediatek-mt6878
 for p in device/testing/device-volla-plinius device/testing/$K \
 	device/testing/plinius-modemd device/testing/waydroid-plinius \
-	temp/modemmanager temp/callaudiod temp/phosh temp/libcamera temp/snapshot temp/mesa \
-	temp/gtk4.0; do
+	temp/modemmanager temp/callaudiod temp/phosh temp/libcamera temp/snapshot \
+	temp/mesa; do
 	rm -rf "${PMAPORTS:?}/$p"
 	mkdir -p "$PMAPORTS/$p"
 	cp -r "$HERE/$(basename "$p")/." "$PMAPORTS/$p/"
 	rm -f "$PMAPORTS/$p/README.md"
 done
-# the old out-of-tree plugin package (Alpine's ModemManager no longer loads it)
+# packages no longer needed: the old out-of-tree plugin package (Alpine's
+# ModemManager no longer loads it), gtk4.0 (the GstGL fix is in 4.24.2)
+rm -rf "${PMAPORTS:?}/temp/gtk4.0"
 rm -rf "${PMAPORTS:?}/device/testing/modemmanager-plugin-mtk-ccci"
 cp "$HERE"/../mm-plugin-mtk-ccci/*.[ch] "$PMAPORTS/temp/modemmanager/"
 # the WiFi NVRAM is no longer packaged: plinius-nvram imports it on the phone
