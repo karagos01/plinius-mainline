@@ -30,6 +30,8 @@ done
 [ -f "$UBOOT_IMG" ] || { echo "no $UBOOT_IMG: run scripts/build.sh uboot" >&2; exit 1; }
 [ "$($PMB config device)" = volla-plinius ] ||
 	{ echo "pmbootstrap config device is not volla-plinius" >&2; exit 1; }
+[ "$($PMB config service_manager)" = openrc ] ||
+	{ echo "pmbootstrap config service_manager is not openrc (Phosh defaults to systemd)" >&2; exit 1; }
 [ "$($PMB config ssh_keys)" = False ] ||
 	{ echo "pmbootstrap config ssh_keys is on: the image would carry your keys" >&2; exit 1; }
 
