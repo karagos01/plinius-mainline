@@ -5,7 +5,7 @@ maintainer="Jan Benedikt <karagos01@gmail.com>"
 pkgname=device-volla-plinius
 pkgdesc="Volla Phone Plinius"
 pkgver=0.1
-pkgrel=17
+pkgrel=18
 url="https://postmarketos.org"
 license="MIT"
 arch="aarch64"
@@ -16,9 +16,12 @@ depends="
 	linux-firmware-arm
 	mkbootimg
 	plinius-modemd
+	pipewire-openrc
 	postmarketos-base
+	wireplumber-openrc
 "
 makedepends="devicepkg-dev"
+install="$pkgname.post-install $pkgname.post-upgrade"
 source="
 	deviceinfo
 	modules-initfs
@@ -76,6 +79,17 @@ package() {
 		"$pkgdir"/usr/lib/udev/rules.d/81-volla-plinius-sensors.rules
 	install -Dm644 "$srcdir"/82-volla-plinius-camera.rules \
 		"$pkgdir"/usr/lib/udev/rules.d/82-volla-plinius-camera.rules
+
+	# Start pipewire and wireplumber (OpenRC user services) for new users,
+	# see device-volla-plinius.post-install for the existing one.
+	local s
+	for s in pipewire wireplumber; do
+		mkdir -p "$pkgdir"/etc/skel/.config/rc/runlevels/default
+		ln -s /etc/user/init.d/$s \
+			"$pkgdir"/etc/skel/.config/rc/runlevels/default/$s
+	done
+	mkdir -p "$pkgdir"/etc/skel/.config/rc/runlevels/boot \
+		"$pkgdir"/etc/skel/.config/rc/runlevels/shutdown
 
 	# Tell the two back cameras apart in camera applications.
 	install -Dm644 "$srcdir"/51-volla-plinius-cameras.conf \

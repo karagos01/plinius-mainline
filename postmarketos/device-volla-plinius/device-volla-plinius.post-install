@@ -1,0 +1,27 @@
+#!/bin/sh
+# Alpine's pipewire runs as OpenRC user services, which nothing enables;
+# without pipewire camera applications find no camera. Add pipewire and
+# wireplumber to the default user runlevel of the default user (new users
+# get them from /etc/skel). On upgrades only once, from before r18, so a
+# user who removes them keeps them removed.
+if [ -n "$2" ] && [ "$(apk version -t "$2" 0.1-r18)" != "<" ]; then
+	exit 0
+fi
+
+entry=$(getent passwd 10000) || exit 0
+home=$(echo "$entry" | cut -d: -f6)
+gid=$(echo "$entry" | cut -d: -f4)
+[ -d "$home" ] || exit 0
+
+d=$home
+for sub in .config rc runlevels default; do
+	d=$d/$sub
+	[ -d "$d" ] || install -d -o 10000 -g "$gid" "$d"
+done
+for s in pipewire wireplumber; do
+	[ -e "$d/$s" ] || [ -L "$d/$s" ] && continue
+	ln -s /etc/user/init.d/$s "$d/$s"
+	chown -h 10000:"$gid" "$d/$s"
+done
+
+exit 0
